@@ -77,12 +77,14 @@ fun QuickEntryBar(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     error: String? = null,
+    isSaving: Boolean = false,
     accounts: List<Account> = emptyList(),
     selectedAccountId: Long = 0L,
     onAccountSelected: (Long) -> Unit = {},
     onAddTransaction: (() -> Unit)? = null
 ) {
     val hasText = value.isNotBlank()
+    val canSubmit = hasText && !isSaving
     val isImeVisible = WindowInsets.isImeVisible
 
     var dropdownExpanded by remember { mutableStateOf(false) }
@@ -165,19 +167,19 @@ fun QuickEntryBar(
 
                     IconButton(
                         onClick  = onSubmit,
-                        enabled  = hasText,
+                        enabled  = canSubmit,
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
                             .background(
-                                if (hasText) Brush.horizontalGradient(listOf(PhiBlueDeep, PhiBlueAccent))
+                                if (canSubmit) Brush.horizontalGradient(listOf(PhiBlueDeep, PhiBlueAccent))
                                 else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
                             )
                     ) {
                         Icon(
                             imageVector        = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = "Submit quick entry",
-                            tint               = if (hasText) Color.White
+                            tint               = if (canSubmit) Color.White
                                                  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
                         )
                     }

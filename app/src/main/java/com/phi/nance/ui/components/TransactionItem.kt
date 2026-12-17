@@ -32,9 +32,9 @@ import com.phi.nance.domain.model.Transaction
 import com.phi.nance.domain.model.TransactionType
 import com.phi.nance.ui.theme.IncomeGreen
 import com.phi.nance.ui.theme.IncomeGreenDark
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.phi.nance.ui.util.DatePattern
+import com.phi.nance.ui.util.formatDate
+import com.phi.nance.ui.util.formatMoney
 
 @Composable
 fun TransactionItem(
@@ -52,7 +52,7 @@ fun TransactionItem(
         else         -> IncomeGreenDark
     }
     val amountPrefix = if (isExpense) "−" else "+"
-    val timeStr      = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(transaction.timestamp))
+    val timeStr      = formatDate(transaction.timestamp, DatePattern.TIME)
     val cardShape    = RoundedCornerShape(18.dp)
 
     Row(
@@ -138,15 +138,11 @@ fun TransactionItem(
             contentAlignment = Alignment.CenterEnd
         ) {
             Text(
-                text  = "$amountPrefix${formatAmount(transaction.amount)} $currency",
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                color = amountColor,
+                text     = amountPrefix + formatMoney(transaction.amount, currency),
+                style    = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color    = amountColor,
                 maxLines = 1
             )
         }
     }
 }
-
-fun formatAmount(amount: Double): String =
-    if (amount % 1.0 == 0.0) amount.toLong().toString()
-    else "%.2f".format(amount)
