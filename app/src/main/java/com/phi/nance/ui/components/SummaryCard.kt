@@ -70,6 +70,7 @@ import com.phi.nance.ui.theme.GradientEnd
 import com.phi.nance.ui.theme.GradientMid
 import com.phi.nance.ui.theme.IncomeGreenDark
 import com.phi.nance.ui.theme.PhiShimmer
+import com.phi.nance.ui.util.formatAmount
 import com.phi.nance.ui.util.formatMoney
 import kotlin.math.abs
 

@@ -120,7 +120,7 @@ import com.phi.nance.ui.components.EmptyTransactionsState
 import com.phi.nance.ui.components.QuickEntryBar
 import com.phi.nance.ui.components.SummaryCard
 import com.phi.nance.ui.components.TransactionItem
-import com.phi.nance.ui.components.formatAmount
+import com.phi.nance.ui.util.formatAmount
 import com.phi.nance.ui.theme.CategoryColors
 import com.phi.nance.ui.theme.IncomeGreen
 import com.phi.nance.ui.theme.IncomeGreenDark
