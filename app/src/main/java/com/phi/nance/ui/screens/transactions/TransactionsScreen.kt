@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -857,6 +858,7 @@ private fun MonthCalendar(
                                     }
                                 )
                                 // Non-colour cue: subtle width-scaled bar reflects spending intensity level (1..4).
+                                // Preserve a neutral dot on income-only dates without affecting spending intensity.
                                 if (intensity != HeatmapIntensity.NONE) {
                                     val barWidth = (intensity.level * 5).dp
                                     Box(
@@ -864,6 +866,13 @@ private fun MonthCalendar(
                                             .size(width = barWidth, height = 2.dp)
                                             .clip(RoundedCornerShape(1.dp))
                                             .background(indicatorColor)
+                                    )
+                                } else if (hasTx) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(4.dp)
+                                            .clip(CircleShape)
+                                            .background(colors.inkMuted)
                                     )
                                 }
                             }
