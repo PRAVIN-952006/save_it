@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -671,13 +670,27 @@ private fun CalendarTab(
 
 private fun heatmapFillColor(
     intensity: HeatmapIntensity,
-    dangerColor: Color
-): Color = when (intensity) {
-    HeatmapIntensity.NONE -> Color.Transparent
-    HeatmapIntensity.LOW -> dangerColor.copy(alpha = 0.14f)
-    HeatmapIntensity.MEDIUM -> dangerColor.copy(alpha = 0.28f)
-    HeatmapIntensity.HIGH -> dangerColor.copy(alpha = 0.46f)
-    HeatmapIntensity.MAX -> dangerColor.copy(alpha = 0.68f)
+    dangerColor: Color,
+    isDark: Boolean
+): Color {
+    if (intensity == HeatmapIntensity.NONE) return Color.Transparent
+    if (isDark) {
+        val darkHeatBase = Color(0xFFE53935)
+        return when (intensity) {
+            HeatmapIntensity.NONE -> Color.Transparent
+            HeatmapIntensity.LOW -> darkHeatBase.copy(alpha = 0.22f)
+            HeatmapIntensity.MEDIUM -> darkHeatBase.copy(alpha = 0.42f)
+            HeatmapIntensity.HIGH -> darkHeatBase.copy(alpha = 0.65f)
+            HeatmapIntensity.MAX -> darkHeatBase.copy(alpha = 0.88f)
+        }
+    }
+    return when (intensity) {
+        HeatmapIntensity.NONE -> Color.Transparent
+        HeatmapIntensity.LOW -> dangerColor.copy(alpha = 0.14f)
+        HeatmapIntensity.MEDIUM -> dangerColor.copy(alpha = 0.28f)
+        HeatmapIntensity.HIGH -> dangerColor.copy(alpha = 0.46f)
+        HeatmapIntensity.MAX -> dangerColor.copy(alpha = 0.68f)
+    }
 }
 
 private fun intensityAccessibilityLabel(intensity: HeatmapIntensity): String = when (intensity) {
@@ -781,16 +794,19 @@ private fun MonthCalendar(
                         val hasTx = day in daysWithTransactions
                         val cell = heatmap[day]
                         val intensity = cell?.intensity ?: HeatmapIntensity.NONE
-                        val fillColor = heatmapFillColor(intensity, colors.danger)
+                        val isDark = colors.sheet.luminance() < 0.5f
+                        val fillColor = heatmapFillColor(intensity, colors.danger, isDark)
                         val effectiveBg = fillColor.compositeOver(colors.sheet)
+                        val highContrastLightText =
+                            (intensity == HeatmapIntensity.MAX || (isDark && intensity == HeatmapIntensity.HIGH)) &&
+                                effectiveBg.luminance() < 0.45f
                         val dayTextColor = when {
-                            intensity == HeatmapIntensity.MAX && effectiveBg.luminance() < 0.45f -> Color.White
+                            highContrastLightText -> Color.White
                             isSelected -> colors.accent
                             else -> colors.ink
                         }
-                        val dotColor = when {
-                            intensity == HeatmapIntensity.MAX && effectiveBg.luminance() < 0.45f -> Color.White
-                            intensity == HeatmapIntensity.NONE -> colors.income
+                        val indicatorColor = when {
+                            highContrastLightText -> Color.White
                             else -> colors.danger
                         }
 
@@ -840,19 +856,15 @@ private fun MonthCalendar(
                                         FontWeight.Normal
                                     }
                                 )
-                                // Non-colour cue: dot count matches intensity level (1..4); single green dot for income-only days.
-                                val dotCount = if (intensity != HeatmapIntensity.NONE) intensity.level else if (hasTx) 1 else 0
-                                if (dotCount > 0) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(1.5.dp)) {
-                                        repeat(dotCount) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(3.dp)
-                                                    .clip(CircleShape)
-                                                    .background(dotColor)
-                                            )
-                                        }
-                                    }
+                                // Non-colour cue: subtle width-scaled bar reflects spending intensity level (1..4).
+                                if (intensity != HeatmapIntensity.NONE) {
+                                    val barWidth = (intensity.level * 5).dp
+                                    Box(
+                                        modifier = Modifier
+                                            .size(width = barWidth, height = 2.dp)
+                                            .clip(RoundedCornerShape(1.dp))
+                                            .background(indicatorColor)
+                                    )
                                 }
                             }
                         }
@@ -898,13 +910,15 @@ private fun HeatmapLegend(
                 )
             }
         }
+        val isDark = colors.sheet.luminance() < 0.5f
+        val swatchBorderColor = if (isDark) colors.inkMuted.copy(alpha = 0.45f) else colors.rule
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             HeatmapIntensity.entries.forEach { level ->
-                val fill = heatmapFillColor(level, colors.danger)
+                val fill = heatmapFillColor(level, colors.danger, isDark)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -914,7 +928,7 @@ private fun HeatmapLegend(
                             .size(14.dp)
                             .clip(RoundedCornerShape(4.dp))
                             .background(fill)
-                            .border(1.dp, colors.rule, RoundedCornerShape(4.dp))
+                            .border(1.dp, swatchBorderColor, RoundedCornerShape(4.dp))
                     )
                     Text(
                         text = level.label,
